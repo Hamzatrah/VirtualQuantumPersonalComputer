@@ -24,8 +24,9 @@ html { scroll-padding-block-start: 1rem; }
 body { margin: 0; background: white; color: var(--ink); font: 400 1.25rem/1.35 var(--serif); }
 h1, h2, h3, h4, p, figure { margin: 0; }
 h1, h2, h3, h4 { font-weight: 400; }
-a { color: inherit; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: .17em; }
-a:hover { text-decoration-color: currentColor; }
+a:any-link { color: #0645ad; text-decoration: underline solid currentColor 1px; text-underline-offset: .14em; }
+a:visited { color: #5a3696; }
+a:any-link:has(> img:only-child) { border-bottom: 1px solid currentColor; }
 a:focus-visible { outline: 2px solid #325281; outline-offset: 4px; }
 img { display: block; width: 100%; height: auto; }
 .frame { width: min(calc(100% - 2 * var(--space)), 90rem); margin-inline: auto; }
@@ -34,11 +35,9 @@ img { display: block; width: 100%; height: auto; }
 .site-header, .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .site-header { padding-block: .8rem .75rem; border-bottom: 1px solid var(--ink); }
 .site-header nav { display: flex; flex-wrap: wrap; gap: clamp(1.2rem, 2.6vw, 2.7rem); }
-.site-header a, .site-footer .wordmark, h3 a, h4 a { text-decoration: none; }
 .site-header nav a, .fine-link { font: 400 1.1rem/1.4 var(--serif); }
 .site-header nav a { padding-block: .45rem; }
 .wordmark { font-size: 1.45rem; letter-spacing: -.05em; }
-.site-header a:hover, .site-footer a:hover, h3 a:hover, h4 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .label { font: 450 1rem/1.4 var(--serif); letter-spacing: .045em; color: var(--muted); }
 .home .frame { width: min(92vw, 80rem); }
 .home .site-header, .introduction { color: #171714; font-size: 1.2rem; line-height: 1.45; }
@@ -60,7 +59,7 @@ img { display: block; width: 100%; height: auto; }
 .lede { font-size: clamp(1.7rem, 2.6vw, 2.9rem); line-height: 1.09; letter-spacing: -.025em; }
 .origin > a { display: block; }
 figcaption { border-top: 1px solid var(--rule); display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding-top: .42rem; font-size: 1rem; }
-.origin figcaption { color: #4d4b46; border-color: #a6a298; gap: 1rem; padding-top: .55rem; font-size: 1.02rem; }
+.origin figcaption { color: #4d4b46; border: 0; gap: 1rem; padding-top: .55rem; font-size: 1.02rem; }
 .index { border-top: 1px solid; margin-bottom: clamp(2.4rem, 5vw, 4.8rem); color: #171714; font-size: 1.2rem; line-height: 1.45; }
 .index h2 { padding-block: .75rem; font-size: 1.08rem; font-weight: 500; letter-spacing: .075em; text-transform: uppercase; }
 .entry {
@@ -76,7 +75,6 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
 .entry p { max-width: 39ch; }
 .about p { max-width: 47ch; margin-bottom: .6rem; }
-.about a { text-decoration-color: currentColor; text-underline-offset: .19em; }
 .site-footer { border-top: 1px solid var(--ink); padding-block: .85rem 1.5rem; }
 .project-page { padding-block: clamp(2.8rem, 5vw, 5.5rem) clamp(3.2rem, 7vw, 6.5rem); }
 .project-page h1 { margin: .09em 0 .38em; font-size: clamp(4rem, 8.5vw, 9rem); line-height: 1; letter-spacing: -.055em; }
@@ -84,8 +82,7 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .project-copy { padding-block: .15rem; }
 .project-copy > p + p { margin-top: .9rem; }
 .project-copy > p:not(.lede) { max-width: 47ch; }
-.enter { display: inline-block; padding: .76rem 1.1rem; margin-block: 1.45rem 2rem; background: var(--ink); color: white; font: 400 1rem/1.4 var(--serif); text-decoration: none; }
-.enter:hover { background: #49463d; }
+.enter { display: inline-block; padding-block: .76rem; margin-block: 1.45rem 2rem; }
 .coin { max-width: 33.5rem; width: 100%; justify-self: end; }
 .coin figcaption { border: 0; }
 .proposal { min-height: 72vh; }
@@ -103,12 +100,6 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
   .entry { grid-template-columns: minmax(0, 1fr) 1.55rem; gap: .55rem 1rem; }
   .entry p { grid-column: 1; grid-row: 2; }
   :is(#work, #design) .entry { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 700px), (hover: none) and (pointer: coarse) {
-  :where(#work, #design) h3 a {
-    text-decoration: underline solid #89867f 1px;
-    text-underline-offset: .14em;
-  }
 }
 @media (max-width: 570px) {
   .site-header { padding-block: .6rem; }
