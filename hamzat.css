@@ -21,13 +21,14 @@
 }
 * { box-sizing: border-box; }
 html { scroll-padding-block-start: 1rem; }
-body { margin: 0; background: white; color: var(--ink); font: 400 1.25rem/1.35 var(--serif); }
+body { margin: 0; background: white; color: var(--ink); font: 400 1.25rem/1.35 var(--serif); text-transform: lowercase; }
+.proper-name { text-transform: none; }
 h1, h2, h3, h4, p, figure { margin: 0; }
 h1, h2, h3, h4 { font-weight: 400; }
 a:any-link { color: #0645ad; text-decoration: underline solid currentColor 1px; text-underline-offset: .14em; }
 a:visited { color: #5a3696; }
 a:any-link:has(> img:only-child) { border-bottom: 1px solid currentColor; }
-a:focus-visible { outline: 2px solid #325281; outline-offset: 4px; }
+:is(a, summary):focus-visible { outline: 2px solid #325281; outline-offset: 4px; }
 img { display: block; width: 100%; height: auto; }
 .frame { width: min(calc(100% - 2 * var(--space)), 90rem); margin-inline: auto; }
 .skip { position: absolute; z-index: 2; top: .5rem; left: var(--space); padding: .5rem 1rem; background: white; transform: translateY(-160%); }
@@ -54,6 +55,7 @@ img { display: block; width: 100%; height: auto; }
   padding-block: clamp(2.3rem, 5vw, 5rem);
 }
 .statement h1 { font-size: clamp(3.6rem, 8.6vw, 8.5rem); line-height: .79; letter-spacing: -.057em; margin-bottom: 1.9rem; }
+.practice-intro { min-height: 0; align-items: start; }
 .practice-heading { container-type: inline-size; }
 .statement .practice-wordmark {
   font-family: 'EB Garamond', 'Times New Roman', serif;
@@ -61,9 +63,11 @@ img { display: block; width: 100%; height: auto; }
   line-height: 1;
   letter-spacing: -.015em;
   white-space: nowrap;
-  margin-bottom: 1.25rem;
+  text-transform: uppercase;
+  margin-bottom: 0;
 }
-.practice-wordmark span { font-size: .5625em; text-transform: uppercase; }
+.practice-wordmark span { font-size: .5625em; }
+.practice-statement { max-width: 41ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .statement p { max-width: 32ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .project-page h1 i { letter-spacing: -.055em; }
 .lede { font-size: clamp(1.7rem, 2.6vw, 2.9rem); line-height: 1.09; letter-spacing: -.025em; }
@@ -71,7 +75,13 @@ img { display: block; width: 100%; height: auto; }
 figcaption { border-top: 1px solid var(--rule); display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding-top: .42rem; font-size: 1rem; }
 .origin figcaption { color: #4d4b46; border: 0; gap: 1rem; padding-top: .55rem; font-size: 1.02rem; }
 .index { border-top: 1px solid; margin-bottom: clamp(2.4rem, 5vw, 4.8rem); color: #171714; font-size: 1.2rem; line-height: 1.45; }
-.index h2 { padding-block: .75rem; font-size: 1.08rem; font-weight: 500; letter-spacing: .075em; text-transform: uppercase; }
+.index h2 { padding-block: .75rem; font-size: 1.08rem; font-weight: 500; letter-spacing: .075em; }
+.disclosure summary { list-style: none; cursor: pointer; }
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary h2 { display: flex; align-items: center; justify-content: space-between; }
+.toggle-sign { font: 400 1.25rem/1 var(--serif); }
+.toggle-sign::before { content: "+"; }
+.disclosure details[open] > summary .toggle-sign::before { content: "−"; }
 .entry {
   display: grid;
   grid-template-columns: 1fr .75fr 1.6rem;
@@ -80,7 +90,10 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
   border-top: 1px solid #a6a298;
   padding-block: 1rem 1.12rem;
 }
-:is(#work, #design) .entry { grid-template-columns: 1fr .75fr; }
+.disclosure .entry { grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); }
+.featured-work { align-items: start; }
+.featured-work p { margin-top: .75rem; }
+.featured-work .origin { width: 100%; max-width: 28rem; justify-self: end; }
 .entry :is(h3, h4) { font-size: clamp(1.5rem, 3.3vw, 2.35rem); line-height: 1.04; letter-spacing: -.026em; }
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
 .entry p { max-width: 39ch; }
@@ -109,7 +122,8 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
   .origin { max-width: 34rem; }
   .entry { grid-template-columns: minmax(0, 1fr) 1.55rem; gap: .55rem 1rem; }
   .entry p { grid-column: 1; grid-row: 2; }
-  :is(#work, #design) .entry { grid-template-columns: minmax(0, 1fr); }
+  .disclosure .entry { grid-template-columns: minmax(0, 1fr); }
+  .featured-work .origin { margin-top: .6rem; justify-self: start; }
 }
 @media (max-width: 570px) {
   .site-header { padding-block: .6rem; }

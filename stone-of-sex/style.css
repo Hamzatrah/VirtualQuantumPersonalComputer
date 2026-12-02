@@ -1,7 +1,11 @@
 body {
     padding:0;
     margin: 0;
-  }
+    text-transform: lowercase;
+}
+.proper-name {
+    text-transform: none;
+}
 a {
     text-decoration: none;
 }
