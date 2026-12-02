@@ -104,6 +104,12 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
   .entry p { grid-column: 1; grid-row: 2; }
   :is(#work, #design) .entry { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  :where(#work, #design) h3 a {
+    text-decoration: underline solid #89867f 1px;
+    text-underline-offset: .14em;
+  }
+}
 @media (max-width: 570px) {
   .site-header { padding-block: .6rem; }
   .wordmark { font-size: 1.35rem; }
