@@ -74,8 +74,23 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .entry :is(h3, h4) { font-size: clamp(1.5rem, 3.3vw, 2.35rem); line-height: 1.04; letter-spacing: -.026em; }
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
 .entry p { max-width: 39ch; }
-.entry .direction { font-family: Georgia, serif; text-align: right; text-decoration: none; }
-.entry .direction:hover { text-decoration: underline; }
+.entry .direction { position: relative; display: block; min-height: 1.5rem; }
+.entry .direction::before,
+.entry .direction::after {
+  content: "";
+  position: absolute;
+  top: .4rem;
+  right: .12rem;
+  border-top: 1px solid currentColor;
+}
+.entry .direction::before {
+  width: 1.06rem;
+  transform: rotate(-45deg);
+  transform-origin: top right;
+}
+.entry .direction::after { width: .5rem; height: .5rem; border-right: 1px solid currentColor; }
+.entry .direction:hover::before,
+.entry .direction:hover::after { border-width: 2px; }
 .about p { max-width: 47ch; margin-bottom: .6rem; }
 .about a { text-decoration-color: currentColor; text-underline-offset: .19em; }
 .site-footer { border-top: 1px solid var(--ink); padding-block: .85rem 1.5rem; }
