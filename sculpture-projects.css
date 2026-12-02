@@ -1,0 +1,19 @@
+.art-record { padding-block: clamp(2rem, 5vw, 4.5rem); }
+.art-record h1 { font-size: clamp(2.4rem, 6.2vw, 6.25rem); line-height: 1.01; letter-spacing: -.05em; }
+.art-record .dateline { color: #4d4b46; margin-block: .35rem 1.7rem; }
+.art-record .art-spread, .art-record .exhibition-views { display: grid; align-items: start; gap: clamp(1.25rem, 4vw, 4rem); }
+.art-record .art-spread { grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); }
+.art-record .exhibition-views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
+.art-record figcaption { display: block; padding-top: .4rem; color: #4d4b46; }
+.art-record p + p { margin-top: .85rem; }
+.art-record .reading { max-width: 48ch; }
+.art-record .lead { font-size: clamp(1.5rem, 2.5vw, 2.45rem); line-height: 1.16; letter-spacing: -.02em; }
+.art-record .subsection { border-top: 1px solid var(--rule); margin-top: clamp(2rem, 5vw, 4.75rem); padding-top: .8rem; }
+.art-record h2 { font-size: clamp(1.7rem, 2.7vw, 2.65rem); line-height: 1.12; margin-bottom: 1rem; letter-spacing: -.025em; }
+.art-record .detail-view { max-width: 43rem; margin-top: clamp(1.7rem, 4vw, 3.5rem); }
+.art-record .catalogue { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(1.4rem, 4vw, 4rem); }
+.art-record ul { margin: 0; padding: 0; list-style: none; }
+.art-record li { padding: .42rem 0; }
+@media (max-width: 700px) {
+  .art-record .art-spread, .art-record .exhibition-views, .art-record .catalogue { grid-template-columns: 1fr; }
+}

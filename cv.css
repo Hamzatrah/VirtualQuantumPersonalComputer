@@ -1,0 +1,44 @@
+.cv-heading, .cv-record { width: min(100%, 70rem); margin-inline: auto; }
+.cv-heading { padding: clamp(2.8rem, 6vw, 6rem) 0 clamp(1.8rem, 3vw, 3rem); }
+.cv-heading h1 { margin: .15rem 0 1rem; font-size: clamp(3rem, 7vw, 6.6rem); line-height: .98; letter-spacing: -.05em; }
+.cv-byline { font-size: clamp(1.45rem, 2.5vw, 2.1rem); line-height: 1.15; }
+.cv-heading p + p { margin-top: .3rem; }
+.cv-download { display: inline-block; margin-top: 1rem; }
+.cv-record { padding-bottom: clamp(2rem, 4vw, 4rem); }
+.cv-group { display: grid; grid-template-columns: minmax(12rem, .65fr) minmax(0, 2fr); gap: clamp(1.5rem, 4vw, 4rem); border-top: 1px solid #a6a298; padding: 1.1rem 0 1.75rem; }
+.cv-group h2 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); line-height: 1.02; letter-spacing: -.025em; }
+.cv-group ul { list-style: none; margin: 0; padding: 0; }
+.cv-group li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1rem; font-size: 1.14rem; line-height: 1.36; }
+.cv-group li + li { margin-top: .68rem; }
+.cv-year { color: #4d4b46; }
+.cv-page .site-footer a { font-family: inherit; }
+@media screen and (max-width: 850px) {
+  .cv-group { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+}
+@media screen and (max-width: 550px) {
+  .cv-group li { grid-template-columns: 1fr; gap: .05rem; }
+  .cv-group li + li { margin-top: .9rem; }
+  .cv-year { font-size: 1rem; }
+}
+@page {
+  size: letter;
+  margin: .58in .65in .63in;
+  @bottom-left { content: "Hamzat Incorporated"; font: 9pt 'EB Garamond', Georgia, serif; color: #4d4b46; }
+  @bottom-right { content: counter(page); font: 9pt 'EB Garamond', Georgia, serif; color: #4d4b46; }
+}
+@media print {
+  body.cv-page { font: 12pt/1.25 'EB Garamond', Georgia, serif; color: #171714; }
+  .cv-page .site-header, .cv-page .site-footer, .cv-page .skip, .cv-download { display: none; }
+  .cv-page .frame, .cv-heading, .cv-record { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .cv-heading { padding-bottom: 12pt; }
+  .cv-heading h1 { font-size: 30pt; margin: 0 0 5pt; }
+  .cv-heading .cv-byline { font-size: 15pt; }
+  .cv-heading p + p { margin-top: 2pt; }
+  .cv-group { display: block; padding: 8pt 0 9pt; }
+  .cv-group:has(> #performances-public-projects-and-editorial-commissions),
+  .cv-group:has(> #design-and-digital-practice) { break-before: page; }
+  .cv-group h2 { font-size: 16pt; margin-bottom: 5pt; break-after: avoid; }
+  .cv-group li { grid-template-columns: 86pt minmax(0, 1fr); gap: 10pt; font-size: inherit; line-height: inherit; break-inside: avoid; }
+  .cv-group li + li { margin-top: 4pt; }
+  .cv-page a { text-decoration-color: #a6a298; text-underline-offset: 1.5pt; }
+}
