@@ -25,7 +25,7 @@
   </script>
   <link rel="stylesheet" href="hamzat.css?v=12">
   <script defer src="assets/archive-fragments.js"></script>
-  <script defer src="assets/exhibition-notice.js"></script>
+  <script defer src="assets/exhibition-notice.js?v=2"></script>
   <script defer src="assets/section-navigation.js"></script>
 </head>
 <body id="top" class="home">
@@ -92,18 +92,20 @@
         </article>
       </details>
     </section>
-    <aside class="index exhibition-notice" id="exhibition-notice" aria-labelledby="exhibition-heading" hidden>
-      <h2 id="exhibition-heading">Upcoming exhibition</h2>
-      <div class="exhibition-layout">
-        <div>
-          <p><a href="1000-faces.html#city-hall"><cite>1000 Faces Origin Story</cite> at Boston City Hall</a></p>
-          <p>Emerging Artists Exhibition · <time datetime="2026-12-07">December 7, 2026</time>–<time datetime="2027-02-26">February 26, 2027</time></p>
+    <aside class="index exhibition-notice disclosure" id="exhibition-notice" aria-labelledby="exhibition-heading" hidden>
+      <details open>
+        <summary><h2><span id="exhibition-heading">Upcoming exhibition</span><span class="toggle-sign" aria-hidden="true"></span></h2></summary>
+        <div class="exhibition-layout">
+          <div>
+            <p><a href="1000-faces.html#city-hall"><cite>1000 Faces Origin Story</cite> at Boston City Hall</a></p>
+            <p>Emerging Artists Exhibition · <time datetime="2026-12-07">December 7, 2026</time>–<time datetime="2027-02-26">February 26, 2027</time></p>
+          </div>
+          <figure class="origin">
+            <a href="https://1000faces.site/" aria-label="Visit 1000 Faces"><img src="assets/origin-story.jpg" width="1600" height="1067" alt="A closed-eyed marble face with a missing nose emerges from a roughly tooled upright block."></a>
+            <figcaption><cite>1000 Faces Origin Story</cite><span>Marble</span></figcaption>
+          </figure>
         </div>
-        <figure class="origin">
-          <a href="https://1000faces.site/" aria-label="Visit 1000 Faces"><img src="assets/origin-story.jpg" width="1600" height="1067" alt="A closed-eyed marble face with a missing nose emerges from a roughly tooled upright block."></a>
-          <figcaption><cite>1000 Faces Origin Story</cite><span>Marble</span></figcaption>
-        </figure>
-      </div>
+      </details>
     </aside>
     <section id="writing" class="index disclosure" aria-labelledby="writing-heading">
       <details>

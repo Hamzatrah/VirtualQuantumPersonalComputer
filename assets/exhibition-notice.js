@@ -6,7 +6,7 @@ const todayInBoston = new Intl.DateTimeFormat('sv-SE', {
 }).format(new Date());
 if (todayInBoston <= lastDay.dateTime) {
   if (todayInBoston >= firstDay.dateTime) {
-    notice.querySelector('h2').textContent = 'On view';
+    document.getElementById('exhibition-heading').textContent = 'On view';
   }
   notice.hidden = false;
 }
