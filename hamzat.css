@@ -102,6 +102,7 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .entry :is(h3, h4) { font-size: clamp(1.5rem, 3.3vw, 2.35rem); line-height: 1.04; letter-spacing: -.026em; }
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
 .entry p { max-width: 39ch; }
+.about.disclosure { border-bottom: 1px solid; }
 .about p { max-width: 47ch; margin-bottom: .6rem; }
 .site-footer { border-top: 1px solid var(--ink); padding-block: .85rem 1.5rem; }
 .project-page { padding-block: clamp(2.8rem, 5vw, 5.5rem) clamp(3.2rem, 7vw, 6.5rem); }
