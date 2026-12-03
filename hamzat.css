@@ -21,8 +21,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-padding-block-start: 1rem; }
-body { margin: 0; background: white; color: var(--ink); font: 400 1.25rem/1.35 var(--serif); text-transform: lowercase; }
-.proper-name { text-transform: none; }
+body { margin: 0; background: white; color: var(--ink); font: 400 1.25rem/1.35 var(--serif); }
 h1, h2, h3, h4, p, figure { margin: 0; }
 h1, h2, h3, h4 { font-weight: 400; }
 a:any-link { color: #0645ad; text-decoration: underline solid currentColor 1px; text-underline-offset: .14em; }

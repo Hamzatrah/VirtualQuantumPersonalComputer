@@ -1,7 +1,7 @@
-.cv-heading, .cv-record { width: min(100%, 70rem); margin-inline: auto; }
-.cv-heading { padding: clamp(2.8rem, 6vw, 6rem) 0 clamp(1.8rem, 3vw, 3rem); }
-.cv-heading h1 { margin: .15rem 0 1rem; font-size: clamp(3rem, 7vw, 6.6rem); line-height: .98; letter-spacing: -.05em; }
-.cv-byline { font-size: clamp(1.45rem, 2.5vw, 2.1rem); line-height: 1.15; }
+.cv-heading, .cv-record { width: min(100%, 70rem); }
+.cv-heading { padding-block: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 2.5vw, 2rem); }
+.cv-heading h1 { margin: .15rem 0 1rem; font-size: clamp(2.5rem, 5vw, 4rem); line-height: .98; letter-spacing: -.05em; }
+.cv-byline { display: none; }
 .cv-heading p + p { margin-top: .3rem; }
 .cv-download { display: inline-block; margin-top: 1rem; }
 .cv-record { padding-bottom: clamp(2rem, 4vw, 4rem); }
@@ -28,11 +28,11 @@
 }
 @media print {
   body.cv-page { font: 12pt/1.25 'EB Garamond', Georgia, serif; color: #171714; }
-  .cv-page .site-header, .cv-page .site-footer, .cv-page .skip, .cv-download { display: none; }
+  .cv-page .masthead, .cv-page .site-footer, .cv-page .skip, .cv-download { display: none; }
   .cv-page .frame, .cv-heading, .cv-record { width: 100%; max-width: none; margin: 0; padding: 0; }
   .cv-heading { padding-bottom: 12pt; }
   .cv-heading h1 { font-size: 30pt; margin: 0 0 5pt; }
-  .cv-heading .cv-byline { font-size: 15pt; }
+  .cv-heading .cv-byline { display: block; font-size: 15pt; line-height: 1.15; }
   .cv-heading p + p { margin-top: 2pt; }
   .cv-group { display: block; padding: 8pt 0 9pt; }
   .cv-group:has(> #performances-public-projects-and-editorial-commissions),
