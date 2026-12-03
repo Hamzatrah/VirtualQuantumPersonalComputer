@@ -55,19 +55,23 @@ img { display: block; width: 100%; height: auto; }
   padding-block: clamp(2.3rem, 5vw, 5rem);
 }
 .statement h1 { font-size: clamp(3.6rem, 8.6vw, 8.5rem); line-height: .79; letter-spacing: -.057em; margin-bottom: 1.9rem; }
-.practice-intro { min-height: 0; align-items: start; }
-.practice-heading { container-type: inline-size; }
-.statement .practice-wordmark {
+.masthead {
+  padding-block: clamp(1.25rem, 3vw, 2.75rem);
+  border-bottom: 1px solid #a6a298;
+  color: #171714;
+}
+.practice-heading { width: min(100%, 39rem); container-type: inline-size; }
+.practice-wordmark {
   font-family: 'EB Garamond', 'Times New Roman', serif;
   font-size: 12.65cqi;
   line-height: 1;
   letter-spacing: -.015em;
   white-space: nowrap;
   text-transform: uppercase;
-  margin-bottom: 0;
 }
 .practice-wordmark span { font-size: .5625em; }
-.practice-statement { max-width: 41ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
+.masthead-introduction { padding-block: clamp(2rem, 4vw, 4rem); }
+.practice-statement { max-width: 47ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .statement p { max-width: 32ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .project-page h1 i { letter-spacing: -.055em; }
 .lede { font-size: clamp(1.7rem, 2.6vw, 2.9rem); line-height: 1.09; letter-spacing: -.025em; }
