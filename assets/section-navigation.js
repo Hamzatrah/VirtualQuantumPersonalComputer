@@ -9,7 +9,7 @@ function revealSection(id) {
 
 function openLinkedSection() {
   const id = location.hash.slice(1);
-  if (id === 'design' || id === 'design-heading') {
+  if ((id === 'design' || id === 'design-heading') && document.getElementById('work')) {
     location.replace('design.html');
     return;
   }

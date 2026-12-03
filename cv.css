@@ -4,17 +4,15 @@
 .cv-byline { display: none; }
 .cv-heading p + p { margin-top: .3rem; }
 .cv-download { display: inline-block; margin-top: 1rem; }
-.cv-record { padding-bottom: clamp(2rem, 4vw, 4rem); }
-.cv-group { display: grid; grid-template-columns: minmax(12rem, .65fr) minmax(0, 2fr); gap: clamp(1.5rem, 4vw, 4rem); border-top: 1px solid #a6a298; padding: 1.1rem 0 1.75rem; }
+.cv-record { padding-bottom: clamp(1rem, 2vw, 1.5rem); }
+.cv-group { border-top: 1px solid #a6a298; }
 .cv-group h2 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); line-height: 1.02; letter-spacing: -.025em; }
+.cv-group summary h2 { gap: 1rem; min-height: 44px; padding-block: .75rem; }
 .cv-group ul { list-style: none; margin: 0; padding: 0; }
 .cv-group li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1rem; font-size: 1.14rem; line-height: 1.36; }
 .cv-group li + li { margin-top: .68rem; }
 .cv-year { color: #4d4b46; }
 .cv-page .site-footer a { font-family: inherit; }
-@media screen and (max-width: 850px) {
-  .cv-group { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
-}
 @media screen and (max-width: 550px) {
   .cv-group li { grid-template-columns: 1fr; gap: .05rem; }
   .cv-group li + li { margin-top: .9rem; }
@@ -34,10 +32,13 @@
   .cv-heading h1 { font-size: 30pt; margin: 0 0 5pt; }
   .cv-heading .cv-byline { display: block; font-size: 15pt; line-height: 1.15; }
   .cv-heading p + p { margin-top: 2pt; }
-  .cv-group { display: block; padding: 8pt 0 9pt; }
-  .cv-group:has(> #performances-public-projects-and-editorial-commissions),
-  .cv-group:has(> #design-and-digital-practice) { break-before: page; }
-  .cv-group h2 { font-size: 16pt; margin-bottom: 5pt; break-after: avoid; }
+  .cv-group { padding: 8pt 0 9pt; }
+  .cv-group > details[open] { padding-bottom: 0; }
+  .cv-group:has(#performances-public-projects-and-editorial-commissions),
+  .cv-group:has(#design-and-digital-practice) { break-before: page; }
+  .cv-group summary, .cv-group summary h2 { display: block; break-after: avoid; }
+  .cv-group summary h2 { min-height: 0; padding: 0; font-size: 16pt; margin-bottom: 5pt; }
+  .cv-group .toggle-sign { display: none; }
   .cv-group li { grid-template-columns: 86pt minmax(0, 1fr); gap: 10pt; font-size: inherit; line-height: inherit; break-inside: avoid; }
   .cv-group li + li { margin-top: 4pt; }
   .cv-page a { text-decoration-color: #a6a298; text-underline-offset: 1.5pt; }
