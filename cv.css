@@ -1,8 +1,6 @@
 .cv-heading, .cv-record { width: min(100%, 70rem); }
 .cv-heading { padding-block: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 2.5vw, 2rem); }
-.cv-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .75rem; margin-bottom: .65rem; }
-.cv-date { color: var(--muted); font-size: .875rem; }
-.cv-heading h1 { font-size: 1.375rem; line-height: 1.15; }
+.cv-heading h1 { margin-bottom: .65rem; font-size: 1.375rem; line-height: 1.15; }
 .cv-byline { display: none; }
 .cv-heading p + p { margin-top: .3rem; }
 .cv-download { display: inline-block; margin-top: 1rem; }
@@ -31,9 +29,7 @@
   .cv-page .masthead, .cv-page .site-footer, .cv-page .skip, .cv-download { display: none; }
   .cv-page .frame, .cv-heading, .cv-record { width: 100%; max-width: none; margin: 0; padding: 0; }
   .cv-heading { padding-bottom: 12pt; }
-  .cv-title { margin-bottom: 5pt; }
-  .cv-date { font-size: 9pt; }
-  .cv-heading h1 { font-size: 18pt; }
+  .cv-heading h1 { margin-bottom: 5pt; font-size: 18pt; }
   .cv-heading .cv-byline { display: block; font-size: 15pt; line-height: 1.15; }
   .cv-heading p + p { margin-top: 2pt; }
   .cv-group { padding: 8pt 0; }
