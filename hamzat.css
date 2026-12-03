@@ -56,7 +56,7 @@ img { display: block; width: 100%; height: auto; }
 }
 .statement h1 { font-size: clamp(3.6rem, 8.6vw, 8.5rem); line-height: .79; letter-spacing: -.057em; margin-bottom: 1.9rem; }
 .masthead {
-  padding-block: clamp(1.25rem, 3vw, 2.75rem);
+  padding-block: clamp(.625rem, 1.5vw, 1.25rem);
   border-bottom: 1px solid #a6a298;
   color: #171714;
 }
@@ -70,7 +70,7 @@ img { display: block; width: 100%; height: auto; }
   text-transform: uppercase;
 }
 .practice-wordmark span { font-size: .5625em; }
-.masthead-introduction { padding-block: clamp(2rem, 4vw, 4rem); }
+.masthead-introduction { padding-block: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 2.5vw, 2rem); }
 .practice-statement { max-width: 47ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .statement p { max-width: 32ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .project-page h1 i { letter-spacing: -.055em; }
