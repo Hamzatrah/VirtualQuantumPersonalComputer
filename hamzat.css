@@ -77,7 +77,8 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .origin figcaption { color: #4d4b46; border: 0; gap: 1rem; padding-top: .55rem; font-size: 1.02rem; }
 .index { border-top: 1px solid; margin-bottom: clamp(2.4rem, 5vw, 4.8rem); color: #171714; font-size: 1.2rem; line-height: 1.45; }
 .index h2 { padding-block: .75rem; font-size: 1.08rem; font-weight: 500; letter-spacing: .075em; }
-.index.disclosure { margin-bottom: 0; }
+.index.disclosure { margin-bottom: 0; font-size: 1.0625rem; }
+.index.disclosure h2 { font-size: 1rem; }
 .index.disclosure:first-child { border-top: 0; }
 .index.disclosure:last-child { border-bottom: 1px solid; }
 .disclosure > details[open] { padding-bottom: clamp(1.25rem, 3vw, 2rem); }
@@ -100,6 +101,9 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .exhibition-layout .origin { width: 100%; max-width: 28rem; justify-self: end; }
 .entry :is(h3, h4) { font-size: clamp(1.5rem, 3.3vw, 2.35rem); line-height: 1.04; letter-spacing: -.026em; }
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
+.index.disclosure .entry :is(h3, h4),
+.exhibition-notice p:first-of-type { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.index.disclosure .entry .meta { font-size: .9375rem; }
 .entry p { max-width: 39ch; }
 .about p { max-width: 47ch; margin-bottom: .6rem; }
 .site-footer { border-top: 1px solid var(--ink); padding-block: .85rem 1.5rem; }
@@ -146,9 +150,7 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
   .coin { max-width: 100%; }
 }
 
-.index-subheading { margin: 1.35rem 0 .55rem; font-size: 1.25rem; }
-.exhibition-notice p { font-size: 1.125rem; }
-.exhibition-notice p:first-of-type { font-size: clamp(1.4rem, 2.5vw, 2rem); }
+.index-subheading { margin: 1.35rem 0 .55rem; font-size: 1.0625rem; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; font-size: 1rem; }
 @media (max-width: 420px) {
   .site-header, .home .site-header nav, .site-header nav { column-gap: .65rem; }
