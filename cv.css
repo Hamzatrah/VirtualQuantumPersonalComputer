@@ -1,3 +1,4 @@
+.cv-page { font-size: 1.0625rem; }
 .cv-heading, .cv-record { width: min(100%, 70rem); }
 .cv-heading { padding-block: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 2.5vw, 2rem); }
 .cv-heading h1 { margin-bottom: .65rem; font-size: 1.375rem; line-height: 1.15; }
@@ -6,10 +7,10 @@
 .cv-download { display: inline-block; margin-top: 1rem; }
 .cv-record { padding-bottom: clamp(1rem, 2vw, 1.5rem); }
 .cv-group { border-top: 1px solid #a6a298; }
-.cv-group h2 { font-size: clamp(1.5rem, 2.4vw, 2.3rem); line-height: 1.02; letter-spacing: -.025em; }
+.cv-group h2 { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 .cv-group summary h2 { gap: 1rem; min-height: 44px; padding-block: .75rem; }
 .cv-group ul { list-style: none; margin: 0; padding: 0; }
-.cv-group li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1rem; font-size: 1.14rem; line-height: 1.36; }
+.cv-group li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); gap: 1rem; line-height: 1.36; }
 .cv-group li + li { margin-top: .68rem; }
 .cv-year { color: #4d4b46; }
 .cv-page .site-footer a { font-family: inherit; }
@@ -37,7 +38,7 @@
   .cv-group:has(#performances-public-projects-and-editorial-commissions),
   .cv-group:has(#design-and-digital-practice) { break-before: page; }
   .cv-group summary, .cv-group summary h2 { display: block; break-after: avoid; }
-  .cv-group summary h2 { min-height: 0; padding: 0; font-size: 16pt; margin-bottom: 5pt; }
+  .cv-group summary h2 { min-height: 0; padding: 0; margin-bottom: 5pt; font-size: 16pt; line-height: 1.02; letter-spacing: -.025em; text-wrap: wrap; }
   .cv-group .toggle-sign { display: none; }
   .cv-group li { grid-template-columns: 86pt minmax(0, 1fr); gap: 10pt; font-size: inherit; line-height: inherit; break-inside: avoid; }
   .cv-group li + li { margin-top: 3pt; }
