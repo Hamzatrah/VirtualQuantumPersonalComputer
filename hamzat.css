@@ -69,8 +69,6 @@ img { display: block; width: 100%; height: auto; }
   text-transform: uppercase;
 }
 .practice-wordmark span { font-size: .5625em; }
-.masthead-introduction { padding-block: clamp(1rem, 2vw, 1.75rem) clamp(1.25rem, 2.5vw, 2rem); }
-.practice-statement { max-width: 47ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .statement p { max-width: 32ch; font-size: clamp(1.18rem, 2.04vw, 1.5rem); line-height: 1.31; }
 .project-page h1 i { letter-spacing: -.055em; }
 .lede { font-size: clamp(1.7rem, 2.6vw, 2.9rem); line-height: 1.09; letter-spacing: -.025em; }
@@ -80,6 +78,8 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .index { border-top: 1px solid; margin-bottom: clamp(2.4rem, 5vw, 4.8rem); color: #171714; font-size: 1.2rem; line-height: 1.45; }
 .index h2 { padding-block: .75rem; font-size: 1.08rem; font-weight: 500; letter-spacing: .075em; }
 .index.disclosure { margin-bottom: 0; }
+.index.disclosure:first-child { border-top: 0; }
+.index.disclosure:last-child { border-bottom: 1px solid; }
 .disclosure > details[open] { padding-bottom: clamp(1.25rem, 3vw, 2rem); }
 .disclosure summary { list-style: none; cursor: pointer; }
 .disclosure summary::-webkit-details-marker { display: none; }
@@ -101,7 +101,6 @@ figcaption { border-top: 1px solid var(--rule); display: flex; align-items: base
 .entry :is(h3, h4) { font-size: clamp(1.5rem, 3.3vw, 2.35rem); line-height: 1.04; letter-spacing: -.026em; }
 .entry .meta { margin-top: .3rem; color: #4d4b46; font-size: 1rem; }
 .entry p { max-width: 39ch; }
-.about.disclosure { border-bottom: 1px solid; }
 .about p { max-width: 47ch; margin-bottom: .6rem; }
 .site-footer { border-top: 1px solid var(--ink); padding-block: .85rem 1.5rem; }
 .project-page { padding-block: clamp(2.8rem, 5vw, 5.5rem) clamp(3.2rem, 7vw, 6.5rem); }
