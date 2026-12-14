@@ -30,7 +30,11 @@
   </script>
   <link rel="stylesheet" href="hamzat.css?v=18">
   <script defer src="assets/archive-fragments.js"></script>
-  <script defer src="assets/exhibition-notice.js?v=2"></script>
+  <style>
+    .exhibition-layout[hidden] { display: none; }
+    .exhibition-layout:not([hidden]) + .exhibition-layout:not([hidden]) { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid currentColor; }
+  </style>
+  <script defer src="assets/exhibition-notice.js?v=3"></script>
   <script defer src="assets/section-navigation.js?v=2"></script>
 </head>
 <body id="top" class="home">
@@ -109,7 +113,7 @@
     <aside class="index exhibition-notice disclosure" id="exhibition-notice" aria-labelledby="exhibition-heading" hidden>
       <details>
         <summary><h2><span id="exhibition-heading">Upcoming exhibition</span><span class="toggle-sign" aria-hidden="true"></span></h2></summary>
-        <div class="exhibition-layout">
+        <div class="exhibition-layout" data-exhibition hidden>
           <div>
             <p><a href="1000-faces.html#city-hall"><cite>1000 Faces Origin Story</cite> at Boston City Hall</a></p>
             <p>Emerging Artists Exhibition · <time datetime="2026-12-07">December 7, 2026</time>–<time datetime="2027-02-26">February 26, 2027</time></p>
@@ -117,6 +121,17 @@
           <figure class="origin">
             <a href="https://1000faces.site/" aria-label="Visit 1000 Faces"><img src="assets/origin-story.jpg" width="1600" height="1067" alt="A closed-eyed marble face with a missing nose emerges from a roughly tooled upright block."></a>
             <figcaption><cite>1000 Faces Origin Story</cite><span>Marble</span></figcaption>
+          </figure>
+        </div>
+        <div class="exhibition-layout" data-exhibition hidden>
+          <div>
+            <p><a href="black-face-white-stone.html#nose"><cite>Nose of Black Face White Stone</cite></a></p>
+            <p><cite>Good Deal</cite> · Organized by Copenger, South Boston</p>
+            <p><time datetime="2026-12-12">December 12, 2026</time>–<time datetime="2027-01-31">January 31, 2027</time></p>
+          </div>
+          <figure class="origin">
+            <a href="black-face-white-stone.html#nose"><img loading="lazy" src="assets/nose-of-black-face-white-stone.webp" width="960" height="640" alt="A pale cast of a nose, seen from the front against white."></a>
+            <figcaption><cite>Nose of Black Face White Stone</cite><span>Hydrostone</span></figcaption>
           </figure>
         </div>
       </details>
