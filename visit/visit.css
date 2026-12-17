@@ -1,8 +1,9 @@
 .studio-visit { color-scheme: light dark; }
+.studio-visit-home { margin-top: .6rem; text-align: right; font-size: 1.1rem; }
 #studio-scheduler { display: block; border: 0; width: 100%; height: 75vh; min-height: 350px; }
 .studio-visit-alternative { max-width: 860px; margin-block: 1.2rem 2.5rem; font-size: 1rem; }
 @media (prefers-color-scheme: dark) {
   .studio-visit { background: #111; color: #eee; }
-  .studio-visit .site-header { color: inherit; border-color: #777; }
+  .studio-visit .masthead { color: inherit; border-color: #777; }
   .studio-visit a:any-link { color: inherit; }
 }
