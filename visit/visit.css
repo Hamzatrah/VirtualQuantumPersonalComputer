@@ -1,7 +1,6 @@
 .studio-visit { color-scheme: light dark; }
 .studio-visit .masthead-home:any-link { color: inherit; text-decoration: none; }
 #studio-scheduler { display: block; border: 0; width: 100%; height: 75vh; min-height: 350px; }
-.studio-visit-alternative { max-width: 860px; margin-block: 1.2rem 2.5rem; font-size: 1rem; }
 @media (prefers-color-scheme: dark) {
   .studio-visit { background: #111; color: #eee; }
   .studio-visit .masthead { color: inherit; border-color: #777; }
