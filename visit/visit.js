@@ -284,6 +284,13 @@ async function startVirtualVisits() {
     else mode(false);
   };
 
+  // A same-tab email link can change only the fragment. Load its own
+  // scheduler from the start, preserving any in-flight booking or receipt.
+  window.addEventListener("hashchange", () => {
+    if (busy || !get("receipt").hidden || !get("review").hidden || !get("guest").hidden) return;
+    if (["#virtual-reschedule", "#reschedule", ""].includes(location.hash)) location.reload();
+  });
+
   if (moveLink) {
     modes.hidden = false;
     mode(true);
