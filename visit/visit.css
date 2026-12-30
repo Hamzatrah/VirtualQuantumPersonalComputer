@@ -6,3 +6,70 @@
   .studio-visit .masthead { color: inherit; border-color: #777; }
   .studio-visit a:any-link { color: inherit; }
 }
+
+.studio-visit :is(#studio-scheduler, #virtual, #visit-modes, #virtual *)[hidden] { display: none; }
+.studio-visit { --paper: white; --type: var(--ink); }
+.visit-modes { display: flex; justify-content: center; gap: clamp(1.75rem, 4vw, 3rem); }
+.visit-modes button, #virtual button, #virtual input {
+  color: inherit; font: inherit; background: none; border: 0; border-radius: 0;
+  padding: 0; min-height: 44px; cursor: pointer;
+}
+.visit-modes button { min-height: 52px; padding-top: 2px; border-bottom: 2px solid transparent; }
+.visit-modes button[aria-pressed="true"] { border-color: currentColor; }
+.studio-visit :is(button, input):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#virtual { max-width: 64rem; padding-block: clamp(1.5rem, 4vw, 4rem) 4rem; overflow-wrap: anywhere; }
+#virtual:has(#choose[hidden]) { max-width: 36rem; }
+#virtual h2 { font: 400 clamp(3rem, 7vw, 4.75rem)/1 var(--serif); letter-spacing: -.05em; }
+#virtual h2:focus { outline: none; }
+#virtual .visit-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+#virtual .visit-info { display: flex; justify-content: space-between; align-items: center; min-height: 48px; margin: 1.25rem 0; border-block: 1px solid; font-size: clamp(.95rem, 2vw, 1.13rem); }
+#virtual p:not(:empty) { margin: 1rem 0; }
+#virtual .visit-hint { font-size: 1.1rem; }
+#virtual .virtual-calendar { display: grid; grid-template-columns: 1.25fr 1fr; gap: 7%; }
+#virtual .virtual-calendar section { min-width: 0; }
+#virtual .month-nav { display: flex; align-items: center; }
+#virtual .month-nav button { width: 44px; font-size: 2rem; }
+#virtual h3 { flex: 1; font: 400 clamp(1.6rem, 3.2vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.03em; }
+#virtual #day { display: flex; align-items: center; min-height: 44px; margin-bottom: .65rem; }
+#virtual .day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+#virtual .day-grid span { font-size: 1rem; padding-block: .75rem .4rem; }
+#virtual button:disabled { opacity: .34; cursor: default; }
+#virtual #times button { display: block; width: 100%; min-height: 48px; border-bottom: 1px solid var(--rule); }
+#virtual #times button:first-child { border-top: 1px solid var(--rule); }
+#virtual :is(.day-grid button[aria-pressed="true"], .visit-action) { color: var(--paper); background: var(--type); }
+#virtual .visit-action { width: 100%; min-height: 54px; margin-block: 1.25rem .6rem; }
+#virtual label:not([hidden]), #virtual input { display: block; width: 100%; }
+#virtual label:not([hidden]) { margin-top: 1.25rem; }
+#virtual input { margin-top: .2rem; padding-inline: .5rem; border: 1px solid; cursor: text; }
+#virtual #selected { font-size: 1.5rem; }
+#virtual #private-code { display: block; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+#virtual #days { border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+#virtual #days button { min-width: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+#virtual #days button:disabled { opacity: 1; color: color-mix(in srgb, currentColor 38%, var(--paper)); }
+#virtual .visit-info { gap: .25rem; }
+#virtual .visit-info span { text-align: center; }
+#virtual :is(input, button) { touch-action: manipulation; }
+#virtual input { cursor: text; }
+#virtual .visit-action, #virtual #times button { padding-inline: .4rem; }
+#virtual h3 { min-width: 0; }
+#virtual .month-nav button { flex: 0 0 44px; }
+@media (max-width: 360px) {
+  #virtual .day-grid { margin-inline: min(0px, calc(5px - var(--space))); }
+  #virtual h2 { font-size: 2.55rem; }
+  #virtual h3 { font-size: 1.42rem; }
+  #virtual .visit-info { font-size: .9rem; }
+}
+#virtual #print, #virtual #back:not([hidden]) { display: block; }
+@media (hover: hover) {
+  #virtual :is(#times, .day-grid) button:not(:disabled):hover, .visit-modes button:hover { text-decoration: underline; text-underline-offset: .18em; }
+}
+@media (max-width: 700px) {
+  #virtual .virtual-calendar { display: block; }
+  #virtual #day { margin-top: 1rem; }
+}
+@media (prefers-color-scheme: dark) {
+  .studio-visit { --paper: #111; --type: #eee; --rule: #777; }
+}
+@media print {
+  #visit-modes, #virtual button { display: none; }
+}
