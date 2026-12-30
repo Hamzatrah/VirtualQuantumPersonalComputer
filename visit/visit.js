@@ -32,7 +32,9 @@ function startVisits() {
   let physicalMinutes = 60, minutes = 60, options = choices, canMove = true;
   let view, openings, selected, change, code, requestId, activeDay = "";
   let busy = false, serial = 0, pollTimer, receiptVersion = 0, uncertain = false;
-  let lastRead = 0, calendarLoading = false;
+  let lastRead = 0, calendarLoading = false, refreshing = false;
+  const refreshAfter = 60000, expireAfter = 180000;
+  const needsRecheck = () => !get("retry").hidden || Date.now() - lastRead >= expireAfter;
   const unavailable = "We couldn’t check the schedule. Please try again.";
   const hint = () => online ? "We’ll email your private Google Meet link once it’s ready."
     : openings?.guestEmailsEnabled ? "The confirmation email will include the studio address."
@@ -91,6 +93,7 @@ function startVisits() {
     clearTimeout(pollTimer);
     receiptVersion++;
     serial++;
+    refreshing = false;
     calendarLoading = false;
     calendar.inert = false;
     calendar.setAttribute("aria-busy", "false");
@@ -156,6 +159,10 @@ function startVisits() {
         get("times").replaceChildren(...available.map(slot => button(timeRange(slot), () => {
           if (busy || calendarLoading || view !== "choose" || (change || openings) !== data ||
               minutesOf(slot) !== minutes || (online && minutes !== 60)) return;
+          if (!change && !online && needsRecheck()) {
+            void load(true);
+            return;
+          }
           selected = slot;
           if (change) review();
           else screen("guest", "Your details");
@@ -196,10 +203,13 @@ function startVisits() {
   }
 
   async function load(quiet = false) {
-    if (view !== "choose" || change || busy) return;
+    if (view !== "choose" || change || busy || (quiet && (calendarLoading || refreshing))) return;
     const version = ++serial;
+    refreshing = true;
+    const background = quiet && openings && !calendar.hidden;
     const expected = online ? 60 : physicalMinutes;
-    if (!quiet) {
+    if (!background) {
+      openings = null;
       calendarLoading = true;
       calendar.inert = true;
       calendar.setAttribute("aria-busy", "true");
@@ -209,29 +219,44 @@ function startVisits() {
       get("retry").hidden = true;
     }
     try {
-      const data = await api("GET");
+      let data;
+      try {
+        data = await api("GET");
+      } catch (error) {
+        // A transient failure may be retried once for read-only availability.
+        if (version !== serial || online || (error.status && error.status < 500)) throw error;
+        await new Promise(resolve => setTimeout(resolve, 800));
+        if (version !== serial) return;
+        data = await api("GET");
+      }
       if (version !== serial) return;
       if (!validList(data, expected, false)) throw new Error();
-      const same = quiet && JSON.stringify(data) === JSON.stringify(openings);
+      const same = background && JSON.stringify(data) === JSON.stringify(openings);
+      notice.textContent = "";
+      get("retry").hidden = true;
       lastRead = Date.now();
       if (same) return;
       openings = data;
       canMove = online || data.reschedulingEnabled === true;
-      get("retry").hidden = true;
       minutes = expected;
       setChoices(data.durationOptions);
       calendarLoading = false;
       controls();
-      notice.textContent = "";
       renderCalendar(data);
-    } catch {
+    } catch (error) {
       if (version !== serial) return;
+      if (!online && background && (!error.status || error.status >= 500) && Date.now() - lastRead < expireAfter) {
+        notice.textContent = "We couldn’t refresh these times. Check again to confirm availability.";
+        get("retry").hidden = false;
+        return;
+      }
       openings = null;
       calendar.hidden = true;
       get("retry").hidden = false;
       notice.textContent = online ? "Virtual scheduling is temporarily unavailable." : unavailable;
     } finally {
       if (version === serial) {
+        refreshing = false;
         calendarLoading = false;
         calendar.inert = false;
         calendar.setAttribute("aria-busy", "false");
@@ -420,7 +445,7 @@ function startVisits() {
     minutes = physicalMinutes = n;
     return load();
   };
-  get("retry").onclick = () => load();
+  get("retry").onclick = () => load(true);
   get("move-visit").onclick = () => { if (!busy && view === "choose" && !change) openLookup(); };
   get("move-again").onclick = () => {
     if (busy || !code || view !== "receipt") return;
@@ -459,10 +484,18 @@ function startVisits() {
     if (["#virtual-reschedule", "#reschedule", ""].includes(location.hash)) location.reload();
   });
   const refresh = () => {
-    if (!document.hidden && !calendarLoading && Date.now() - lastRead >= 60000) void load(true);
+    if (!document.hidden && Date.now() - lastRead >= refreshAfter) void load(true);
+  };
+  // Mobile browsers can suspend timers while the page is in the background.
+  const resume = () => {
+    if (document.hidden || online) return;
+    if (needsRecheck() || Date.now() - lastRead >= refreshAfter) void load(true);
   };
   window.addEventListener("focus", refresh);
-  if (typeof window.setInterval === "function") window.setInterval(refresh, 60000);
+  window.addEventListener("online", resume);
+  window.addEventListener("pageshow", resume);
+  document.addEventListener("visibilitychange", resume);
+  if (typeof window.setInterval === "function") window.setInterval(refresh, refreshAfter);
   if (moveLink) openLookup(false);
   else void startCalendar(false);
 }
