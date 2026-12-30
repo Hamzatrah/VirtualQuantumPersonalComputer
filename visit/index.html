@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <link rel="canonical" href="https://hamzat.xyz/visit/">
   <link rel="stylesheet" href="/hamzat.css">
-  <link rel="stylesheet" href="/visit/visit.css?v=4d7439091317">
+  <link rel="stylesheet" href="/visit/visit.css?v=f9f274ae5e0c">
   <title>Studio visit · Hamzat Incorporated</title>
-  <script defer src="/visit/visit.js?v=4d7439091317"></script>
+  <script defer src="/visit/visit.js?v=f9f274ae5e0c"></script>
 </head>
 <body class="home studio-visit">
   <header class="masthead frame">
@@ -17,69 +17,81 @@
       <h1 class="practice-wordmark"><a class="masthead-home" href="/" aria-label="Hamzat Incorporated">H<span>amzat</span> I<span>ncorporated</span></a></h1>
     </div>
   </header>
-  <main>
-    <div class="frame visit-modes" id="visit-modes" role="group" aria-label="Visit format" hidden>
-      <button type="button" aria-pressed="true" aria-controls="studio-scheduler" id="in-person">In person</button>
-      <button type="button" aria-pressed="false" aria-controls="virtual" id="online">Virtual</button>
+  <main class="frame" id="visit" aria-labelledby="visit-title">
+    <h2 id="visit-title" tabindex="-1">Schedule a studio visit</h2>
+    <noscript>Please enable JavaScript to check the studio calendar, or email him@hamzat.xyz.</noscript>
+    <div id="visit-bar" hidden>
+      <div id="visit-modes" role="group" aria-label="Visit format">
+        <button type="button" id="in-person" aria-controls="calendar" aria-pressed="true">In person</button>
+        <button type="button" id="online" aria-controls="calendar" aria-pressed="false">Virtual</button>
+      </div>
+      <button type="button" id="move-visit" class="visit-link">Reschedule a visit</button>
     </div>
-    <iframe id="studio-scheduler" title="Schedule a studio visit"
-      src="https://1000faces.site/visit/hamzat" referrerpolicy="no-referrer"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
-    <section id="virtual" class="frame" aria-labelledby="virtual-title" hidden>
-      <h2 id="virtual-title" tabindex="-1">Schedule a virtual visit</h2>
-      <button id="move-virtual" class="visit-link" type="button">Reschedule a virtual visit</button>
-      <div class="visit-info"><span>Google Meet</span><span>60 minutes</span><span>Eastern time</span></div>
-      <p id="visit-notice" role="status"></p>
-      <div id="choose" hidden>
-        <p id="current-visit" hidden></p>
-        <div class="virtual-calendar">
-          <section aria-label="Choose a date">
-            <div class="month-nav">
-              <h3 id="month" aria-live="polite"></h3>
-              <button type="button" aria-label="Previous month" id="previous">‹</button>
-              <button type="button" aria-label="Next month" id="next">›</button>
-            </div>
-            <div class="day-grid" aria-hidden="true">
-              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
-            </div>
-            <div class="day-grid" id="days"></div>
-          </section>
-          <section aria-label="Choose a time">
-            <h3 id="day" aria-live="polite"></h3>
-            <div id="times"></div>
-          </section>
-        </div>
-        <p class="visit-hint">We’ll email your private Google Meet link once it’s ready.</p>
+    <div class="visit-info" id="visit-info" hidden>
+      <span id="where"></span>
+      <select id="length" aria-label="Visit length" hidden>
+        <option value="30">30 minutes</option>
+        <option value="60" selected>1 hour</option>
+        <option value="90">1½ hours</option>
+        <option value="120">2 hours</option>
+      </select>
+      <span id="fixed-length" hidden></span>
+      <span>Eastern time</span>
+    </div>
+    <p id="current-visit" hidden></p>
+    <p id="visit-notice" role="status"></p>
+    <button type="button" id="retry" class="visit-link" hidden>Check again</button>
+    <div id="choose" hidden>
+      <div id="calendar" hidden>
+        <section aria-label="Choose a date">
+          <div class="month-nav">
+            <h3 id="month" aria-live="polite"></h3>
+            <button type="button" aria-label="Previous month" id="previous">‹</button>
+            <button type="button" aria-label="Next month" id="next">›</button>
+          </div>
+          <div class="day-grid" aria-hidden="true">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="day-grid" id="days"></div>
+        </section>
+        <section aria-label="Choose a time">
+          <h3 id="day" aria-live="polite"></h3>
+          <div id="times"></div>
+          <p class="visit-hint" id="schedule-hint"></p>
+        </section>
       </div>
-      <form id="lookup" method="post" hidden>
-        <label>Private rescheduling code
-          <input name="code" required maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
-        </label>
-        <button class="visit-action">Find visit</button>
-      </form>
-      <p id="selected" hidden></p>
-      <form id="guest" method="post" hidden>
-        <label>Name<input name="name" maxlength="160" required autocomplete="name"></label>
-        <label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
-        <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="visit-action">Review visit</button>
-      </form>
-      <div id="review" hidden>
-        <p id="review-guest"></p>
-        <p class="visit-hint">We’ll email your private Google Meet link once it’s ready.</p>
-        <button id="reserve" class="visit-action" type="button">Reserve virtual visit</button>
-        <button id="edit" class="visit-link" type="button">Edit details</button>
-      </div>
-      <div id="receipt" hidden>
-        <p id="meet-status" role="status"></p>
+    </div>
+    <form id="lookup" method="post" hidden>
+      <label>Private rescheduling code
+        <input name="code" required maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <button class="visit-action" type="submit">Find visit</button>
+    </form>
+    <p id="selected" hidden></p>
+    <form id="guest" method="post" hidden>
+      <label>Name<input name="name" maxlength="100" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+      <label hidden>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="visit-action" type="submit">Review visit</button>
+    </form>
+    <div id="review" hidden>
+      <p id="review-guest"></p>
+      <p class="visit-hint" id="review-hint"></p>
+      <button id="reserve" class="visit-action" type="button">Confirm visit</button>
+      <button id="edit" class="visit-link" type="button">Edit details</button>
+    </div>
+    <div id="receipt" hidden>
+      <p id="meet-status" role="status"></p>
+      <p id="location" hidden></p>
+      <div id="receipt-code" hidden>
         <p>Private rescheduling code</p>
         <code id="private-code"></code>
         <p class="visit-hint">Save this code. Anyone with it can change your time.</p>
         <button type="button" class="visit-link" id="move-again">Reschedule this visit</button>
-        <button type="button" class="visit-link" id="print">Print or save</button>
       </div>
-      <button type="button" id="back" class="visit-link" hidden>Choose another time</button>
-    </section>
+      <button type="button" class="visit-link" id="print">Print or save</button>
+    </div>
+    <button type="button" id="back" class="visit-link" hidden>Choose another time</button>
   </main>
 </body>
 </html>

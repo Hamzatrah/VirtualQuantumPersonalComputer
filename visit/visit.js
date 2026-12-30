@@ -1,58 +1,49 @@
 "use strict";
 
-const scheduler = document.getElementById("studio-scheduler");
-// Only pass through the fixed public screen selector, never codes or query data.
-if (window.location.hash === "#reschedule") {
-  scheduler.src = "https://1000faces.site/visit/hamzat#reschedule";
-}
-window.addEventListener("message", (event) => {
-  if (event.origin !== "https://1000faces.site" || event.source !== scheduler.contentWindow) return;
-  const data = event.data;
-  if (data?.type !== "hamzat-studio-visit:size" ||
-      !Number.isSafeInteger(data.height) || data.height < 1 || data.height > 16000) return;
-  scheduler.style.height = `${data.height + 2}px`;
-});
-
-// Virtual visits run only in the portfolio page. The embedded scheduler keeps its
-// existing API. No booking details or codes pass through the frame or its URL.
+// Both formats use this calendar. Each server is authoritative for its own
+// availability, confirmations and private rescheduling codes.
 if (location.origin === "https://hamzat.xyz" && /^\/visit\/?$/.test(location.pathname) &&
-    window.top === window && document.getElementById("visit-modes")) {
-  startVirtualVisits();
+    window.top === window && document.getElementById("calendar")) {
+  startVisits();
 }
 
-async function startVirtualVisits() {
+function startVisits() {
   const get = id => document.getElementById(id);
-  const modes = get("visit-modes");
-  const virtual = get("virtual");
-  const heading = get("virtual-title");
-  const notice = get("visit-notice");
-  const guest = get("guest");
-  const lookup = get("lookup");
-  const moveLink = location.hash === "#virtual-reschedule";
-  const endpoint = "https://1000faces.site/api/hamzat/virtual";
-  const et = (options) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ...options });
+  const heading = get("visit-title"), notice = get("visit-notice"), calendar = get("calendar");
+  const guest = get("guest"), lookup = get("lookup"), picker = get("length");
+  const inPerson = "https://hamzat-visit.hamzatincorporated.workers.dev/api/visits";
+  const google = "https://1000faces.site/api/hamzat/virtual";
+  const et = options => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", ...options });
   const fullDay = et({ dateStyle: "full" });
   const shortDay = et({ weekday: "long", month: "long", day: "numeric" });
   const clock = et({ hour: "numeric", minute: "2-digit" });
   const dayKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York" });
   const timeRange = s => clock.format(Date.parse(s.startAt)) + " – " + clock.format(Date.parse(s.endAt)) + " ET";
   const describe = s => fullDay.format(Date.parse(s.startAt)) + ", " + timeRange(s);
-  const validTime = s => typeof s?.startAt === "string" && typeof s.endAt === "string" &&
-    Date.parse(s.endAt) - Date.parse(s.startAt) === 3600000 && s.timeZone === "America/New_York";
-  const validList = data => typeof data?.bookingsPaused === "boolean" && Array.isArray(data.slots) &&
-    data.slots.every(s => validTime(s) && typeof s.id === "string");
-  const validMove = data => validList(data) && validTime(data.current) && Number.isSafeInteger(data.revision);
-  const cleanCode = value => value?.replace(/\s/g, "").toLowerCase();
-  const validCode = code => /^[0-9a-f]{32}$/.test(code);
-  const unavailable = "Virtual scheduling is temporarily unavailable. Please try again later.";
-  let openings, change, selected, requestId, code, busy = false;
-  let timer, attempts = 0, receiptVersion = 0;
+  const minutesOf = s => (Date.parse(s?.endAt) - Date.parse(s?.startAt)) / 60000;
+  const validTime = s => s?.timeZone === "America/New_York" && Number.isInteger(minutesOf(s)) &&
+    minutesOf(s) > 0 && minutesOf(s) <= 180;
+  const cleanCode = v => v.replace(/[\s-]/g, "").toLowerCase();
+  const validCode = v => typeof v === "string" && /^[a-f0-9]{32}$/.test(v);
+  const choices = [30, 60, 90, 120];
+  const label = n => ({ 60: "1 hour", 90: "1½ hours", 120: "2 hours" })[n] || n + " minutes";
+  const moveLink = ["#virtual-reschedule", "#reschedule"].includes(location.hash);
+  let online = location.hash === "#virtual-reschedule";
+  let physicalMinutes = 60, minutes = 60, options = choices, canMove = true;
+  let view, openings, selected, change, code, requestId, activeDay = "";
+  let busy = false, serial = 0, pollTimer, receiptVersion = 0, uncertain = false;
+  let lastRead = 0, calendarLoading = false;
+  const unavailable = "We couldn’t check the schedule. Please try again.";
+  const hint = () => online ? "We’ll email your private Google Meet link once it’s ready."
+    : openings?.guestEmailsEnabled ? "The confirmation email will include the studio address."
+    : "The studio address is shared after confirmation.";
 
   async function api(method, body, reschedule = false) {
-    const response = await fetch(endpoint + (reschedule ? "/reschedule" : ""), {
+    const query = method === "GET" && !online ? "?minutes=" + physicalMinutes : "";
+    const response = await fetch((online ? google : inPerson) + (reschedule ? "/reschedule" : "") + query, {
       method, mode: "cors", credentials: "omit", redirect: "error", cache: "no-store",
       referrerPolicy: "no-referrer",
-      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(15000) : undefined,
+      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(18000) : undefined,
       headers: { "X-Hamzat-Entry": "/visit/", ...(body ? { "Content-Type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
@@ -60,252 +51,418 @@ async function startVirtualVisits() {
     return response.json();
   }
 
-  function mode(online) {
-    scheduler.hidden = online;
-    virtual.hidden = !online;
-    get("online").setAttribute("aria-pressed", String(online));
+  function validList(data, expected, moving) {
+    if (!Array.isArray(data?.slots) || typeof data.bookingsPaused !== "boolean") return false;
+    if (moving && (!validTime(data.current) || !Number.isSafeInteger(data.revision) || data.revision < 0)) return false;
+    if (online) {
+      if (expected !== 60 || (moving && minutesOf(data.current) !== 60)) return false;
+    } else {
+      if (!Array.isArray(data.durationOptions) || !data.durationOptions.includes(expected) ||
+          data.selectedMinutes !== expected || !data.durationOptions.every(n =>
+            choices.includes(n) || (moving && n === minutesOf(data.current)))) return false;
+    }
+    return data.slots.every(s => typeof s?.id === "string" && validTime(s) && minutesOf(s) === expected);
+  }
+
+  function controls() {
+    const selecting = view === "choose" && !change;
+    get("visit-bar").hidden = !(selecting || view === "lookup");
+    get("visit-modes").hidden = get("visit-bar").hidden;
+    get("move-visit").hidden = !selecting || (!online && !canMove);
     get("in-person").setAttribute("aria-pressed", String(!online));
+    get("online").setAttribute("aria-pressed", String(online));
+    get("where").textContent = online ? "Google Meet" : "Milton, MA";
+    const adjustable = !online && view === "choose" && options.length > 1;
+    picker.hidden = !adjustable;
+    picker.disabled = !adjustable || busy;
+    picker.value = String(online ? 60 : minutes);
+    get("fixed-length").hidden = adjustable || (!online && view === "lookup");
+    get("fixed-length").textContent = online ? "60 minutes" : label(minutes);
+    get("visit-info").hidden = false;
+    get("current-visit").hidden = !change;
+    get("current-visit").textContent = change ? "Current visit · " + describe(change.current) : "";
+    get("schedule-hint").textContent = hint();
+    get("review-hint").textContent = hint();
+    get("back").hidden = view === "receipt" || (selecting && !change) || uncertain;
+    get("back").textContent = view === "lookup" || view === "choose" ? "Back to Visit" : "Choose another time";
   }
 
   function screen(id, title, focus = true) {
-    clearTimeout(timer);
+    clearTimeout(pollTimer);
     receiptVersion++;
-    notice.textContent = "";
-    for (const key of ["choose", "guest", "review", "lookup", "receipt"]) get(key).hidden = id !== key;
-    get("move-virtual").hidden = id !== "choose" || Boolean(change);
-    get("back").hidden = id === "receipt" || (id === "choose" && !change);
-    get("back").textContent = id === "lookup" || id === "choose" ? "Back to virtual visits" : "Choose another time";
+    serial++;
+    calendarLoading = false;
+    calendar.inert = false;
+    calendar.setAttribute("aria-busy", "false");
+    view = id;
+    for (const key of ["choose", "guest", "review", "lookup", "receipt"]) get(key).hidden = key !== id;
     get("selected").hidden = !["guest", "review", "receipt"].includes(id);
-    if (!get("selected").hidden) get("selected").textContent = describe(selected);
+    get("selected").textContent = get("selected").hidden ? "" : describe(selected);
+    get("retry").hidden = true;
+    notice.textContent = "";
     heading.textContent = title;
-    if (focus && !virtual.hidden) heading.focus();
+    controls();
+    if (focus) heading.focus();
   }
 
-  function button(label, click) {
+  function button(text, action) {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = label;
-    b.onclick = click;
+    b.textContent = text;
+    b.onclick = action;
     return b;
   }
 
-  function choose(focus = true) {
-    const source = change || openings;
-    screen("choose", change ? "Choose a new time" : "Schedule a virtual visit", focus);
-    const current = get("current-visit");
-    current.hidden = !change;
-    if (change) current.textContent = "Current visit · " + describe(change.current);
-    const slots = source.bookingsPaused ? [] : source.slots;
-    get("choose").querySelector(".virtual-calendar").hidden = !slots.length;
-    get("choose").querySelector(".visit-hint").hidden = !slots.length;
+  function renderCalendar(data) {
+    const slots = data.bookingsPaused ? [] : data.slots;
+    calendar.hidden = !slots.length;
     if (!slots.length) {
-      notice.textContent = source.bookingsPaused ? unavailable : "There are no available times right now.";
+      get("times").replaceChildren();
+      get("days").replaceChildren();
+      notice.textContent = data.bookingsPaused ? "Scheduling is temporarily paused. Please check back later."
+        : "There are no available times for this visit length.";
       return;
     }
     const dates = new Map();
-    for (const slot of slots) {
+    for (const slot of [...slots].sort((a,b) => Date.parse(a.startAt) - Date.parse(b.startAt))) {
       const key = dayKey.format(Date.parse(slot.startAt));
       if (!dates.has(key)) dates.set(key, []);
       dates.get(key).push(slot);
     }
-    const months = [...new Set([...dates.keys()].map(key => key.slice(0, 7)))].sort();
+    const keys = [...dates.keys()];
+    const months = [...new Set(keys.map(k => k.slice(0,7)))];
+    const month = activeDay.slice(0,7);
+    if (!dates.has(activeDay)) activeDay = keys.find(k => k.startsWith(month)) || keys[0];
     function showMonth(index) {
-      const key = months[index];
-      const [year, month] = key.split("-").map(Number);
-      const first = Date.UTC(year, month - 1, 1, 12);
+      const stamp = months[index];
+      const [year, number] = stamp.split("-").map(Number);
+      const first = Date.UTC(year, number-1, 1, 12);
       get("month").textContent = et({ month: "long", year: "numeric" }).format(first);
-      get("previous").disabled = !index;
-      get("next").disabled = index === months.length - 1;
-      get("previous").onclick = () => showMonth(index - 1);
-      get("next").onclick = () => showMonth(index + 1);
+      get("previous").disabled = index === 0;
+      get("next").disabled = index === months.length-1;
+      get("previous").onclick = () => { if (index) showMonth(index-1); };
+      get("next").onclick = () => { if (index+1 < months.length) showMonth(index+1); };
       const grid = get("days");
       grid.replaceChildren();
       let active;
+      const preferred = activeDay.startsWith(stamp) ? activeDay : keys.find(k => k.startsWith(stamp));
       function selectDay(day, available, el) {
+        if (!available || calendarLoading || view !== "choose") return;
         if (active) active.setAttribute("aria-pressed", "false");
         active = el;
+        activeDay = dayKey.format(day);
         el.setAttribute("aria-pressed", "true");
         get("day").textContent = shortDay.format(day);
         get("times").replaceChildren(...available.map(slot => button(timeRange(slot), () => {
+          if (busy || calendarLoading || view !== "choose" || (change || openings) !== data ||
+              minutesOf(slot) !== minutes || (online && minutes !== 60)) return;
           selected = slot;
           if (change) review();
           else screen("guest", "Your details");
         })));
       }
-      for (let day = first; new Date(day).getUTCMonth() === month - 1; day += 86400000) {
-        const stamp = day;
-        const available = dates.get(dayKey.format(stamp));
-        const el = button(String(new Date(stamp).getUTCDate()), () => selectDay(stamp, available, el));
-        if (stamp === first) el.style.gridColumnStart = String(new Date(stamp).getUTCDay() + 1);
-        el.setAttribute("aria-label", fullDay.format(stamp));
+      const lead = new Date(first).getUTCDay();
+      const count = new Date(Date.UTC(year, number, 0)).getUTCDate();
+      for (let n = 1-lead; n <= Math.ceil((lead+count)/7)*7-lead; n++) {
+        if (n < 1 || n > count) {
+          const blank = document.createElement("i");
+          blank.setAttribute("aria-hidden","true");
+          blank.disabled = true;
+          grid.append(blank);
+          continue;
+        }
+        const day = Date.UTC(year, number-1, n, 12);
+        const key = dayKey.format(day), available = dates.get(key);
+        const el = button(String(n), () => selectDay(day, available, el));
+        el.setAttribute("aria-label", fullDay.format(day));
         el.setAttribute("aria-pressed", "false");
         el.disabled = !available;
         grid.append(el);
-        if (!active && available) selectDay(stamp, available, el);
+        if (key === preferred) selectDay(day, available, el);
       }
     }
-    showMonth(0);
+    showMonth(months.indexOf(activeDay.slice(0,7)));
   }
 
-  function review() {
-    screen("review", change ? "Review new time" : "Review your visit");
-    get("review-guest").textContent = change ? "Current visit · " + describe(change.current) :
-      guest.elements.name.value.trim() + " · " + guest.elements.email.value.trim();
-    get("reserve").textContent = change ? "Confirm new time" : "Reserve virtual visit";
-    get("edit").hidden = Boolean(change);
+  function setChoices(list) {
+    if (online) return;
+    options = list;
+    picker.replaceChildren(...list.map(n => {
+      const item = document.createElement("option");
+      item.textContent = label(n);
+      item.value = String(n);
+      return item;
+    }));
   }
 
-  // Six checks cover a full five-minute studio processing cycle.
-  const statusDelays = [2500, 25000, 40000, 60000, 90000, 110000];
-  function receipt(state) {
-    const ready = state === "ready";
-    heading.textContent = ready ? (change ? "Visit rescheduled" : "Visit confirmed") : "Time reserved";
-    get("meet-status").textContent = ready
-      ? "Your virtual visit is confirmed. Check your email for your Google Meet link."
-      : state === "pending"
-        ? "Your Google Meet link is being prepared. We’ll email your confirmation when it’s ready. You don’t need to book again."
-        : "Your time is reserved, but the Google Meet link needs attention. Please contact him@hamzat.xyz. You don’t need to book again.";
-    if (state === "pending" && attempts < statusDelays.length) {
-      const version = receiptVersion;
-      timer = setTimeout(async () => {
-        let data;
-        try { data = await api("POST", { code }, true); } catch { /* Stay reserved on timeout. */ }
-        if (version !== receiptVersion) return;
-        if (validMove(data)) {
-          selected = data.current;
-          get("selected").textContent = describe(selected);
-          receipt(data.state);
-        } else receipt("pending");
-      }, statusDelays[attempts++]);
+  async function load(quiet = false) {
+    if (view !== "choose" || change || busy) return;
+    const version = ++serial;
+    const expected = online ? 60 : physicalMinutes;
+    if (!quiet) {
+      calendarLoading = true;
+      calendar.inert = true;
+      calendar.setAttribute("aria-busy", "true");
+      get("times").replaceChildren();
+      get("day").textContent = "Checking times…";
+      notice.textContent = calendar.hidden ? "Checking available times…" : "";
+      get("retry").hidden = true;
+    }
+    try {
+      const data = await api("GET");
+      if (version !== serial) return;
+      if (!validList(data, expected, false)) throw new Error();
+      const same = quiet && JSON.stringify(data) === JSON.stringify(openings);
+      lastRead = Date.now();
+      if (same) return;
+      openings = data;
+      canMove = online || data.reschedulingEnabled === true;
+      get("retry").hidden = true;
+      minutes = expected;
+      setChoices(data.durationOptions);
+      calendarLoading = false;
+      controls();
+      notice.textContent = "";
+      renderCalendar(data);
+    } catch {
+      if (version !== serial) return;
+      openings = null;
+      calendar.hidden = true;
+      get("retry").hidden = false;
+      notice.textContent = online ? "Virtual scheduling is temporarily unavailable." : unavailable;
+    } finally {
+      if (version === serial) {
+        calendarLoading = false;
+        calendar.inert = false;
+        calendar.setAttribute("aria-busy", "false");
+      }
     }
   }
 
   function lock(value) {
     busy = value;
-    modes.inert = virtual.inert = value;
-    virtual.setAttribute("aria-busy", String(value));
+    get("visit").inert = value;
+    get("visit").setAttribute("aria-busy", String(value));
+    get("reserve").disabled = value;
+    picker.disabled = value || picker.hidden;
   }
 
-  async function findVisit() {
+  function clearPrivate() {
+    guest.reset();
+    lookup.reset();
+    selected = change = code = requestId = undefined;
+    uncertain = false;
+    for (const key of ["private-code", "review-guest", "location", "meet-status"]) get(key).textContent = "";
+    get("location").hidden = get("receipt-code").hidden = true;
+  }
+
+  function startCalendar(focus = true) {
+    clearPrivate();
+    openings = null;
+    minutes = online ? 60 : physicalMinutes;
+    canMove = true;
+    setChoices(choices);
+    screen("choose", "Schedule a studio visit", focus);
+    return load();
+  }
+
+  function openLookup(focus = true, entered = "") {
+    clearPrivate();
+    openings = null;
+    minutes = online ? 60 : physicalMinutes;
+    lookup.elements.code.value = entered;
+    screen("lookup", online ? "Reschedule a virtual visit" : "Reschedule an in-person visit", focus);
+  }
+
+  function mode(next) {
+    if (busy || change || next === online || !["choose", "lookup"].includes(view)) return;
+    online = next;
+    if (view === "lookup") openLookup(false);
+    else void startCalendar(false);
+  }
+
+  async function findVisit(length) {
     if (busy) return;
-    const entered = cleanCode(lookup.elements.code.value);
+    const entered = change ? code : cleanCode(lookup.elements.code.value);
     if (!validCode(entered)) {
       notice.textContent = "Please enter your complete private code.";
       return;
     }
     lock(true);
+    notice.textContent = "Checking your visit…";
     try {
-      const result = await api("POST", { code: entered }, true);
-      if (!validMove(result)) throw new Error();
+      const result = await api("POST", { code: entered, ...(!online && length ? { minutes: length } : {}) }, true);
+      const expected = online ? 60 : length || result.selectedMinutes;
+      if (!validList(result, expected, true)) throw new Error();
       code = entered;
       change = result;
+      minutes = expected;
+      setChoices(result.durationOptions);
       lock(false);
-      choose();
+      screen("choose", "Choose a new time", !length);
+      renderCalendar(change);
     } catch (error) {
-      notice.textContent = [400, 404].includes(error.status) ? "This code is unavailable or expired." : unavailable;
+      picker.value = String(minutes);
+      if (error.status === 404 && change) openLookup(true, entered);
+      notice.textContent = error.status === 429 ? "Please wait before checking your visit again."
+        : [400, 404].includes(error.status) ? "Check your code and visit format. This visit may be unavailable."
+        : unavailable;
     } finally { lock(false); }
   }
 
+  function review() {
+    screen("review", change ? "Review new time" : "Review your visit");
+    get("review-guest").textContent = change ? "" :
+      guest.elements.name.value.trim() + " · " + guest.elements.email.value.trim();
+    get("reserve").textContent = change ? "Confirm new time" : online ? "Reserve virtual visit" : "Confirm visit";
+    get("reserve").hidden = false;
+    get("edit").hidden = Boolean(change);
+  }
+
+  const statusDelays = [2500, 25000, 40000, 60000, 90000, 110000];
+  function meetReceipt(state, attempt = 0) {
+    heading.textContent = state === "ready" ? (change ? "Visit rescheduled" : "Visit confirmed") : "Time reserved";
+    get("meet-status").textContent = state === "ready"
+      ? "Your virtual visit is confirmed. Check your email for your Google Meet link."
+      : state === "pending"
+        ? "Your Google Meet link is being prepared. We’ll email your confirmation when it’s ready. You don’t need to book again."
+        : "Your time is reserved, but the Google Meet link needs attention. Please contact him@hamzat.xyz. You don’t need to book again.";
+    if (state !== "pending" || attempt >= statusDelays.length) return;
+    const version = receiptVersion;
+    pollTimer = setTimeout(async () => {
+      if (version !== receiptVersion) return;
+      let data;
+      try { data = await api("POST", { code }, true); } catch { /* A timeout does not cancel a reservation. */ }
+      if (version !== receiptVersion) return;
+      if (validList(data, 60, true)) {
+        selected = data.current;
+        get("selected").textContent = describe(selected);
+        meetReceipt(data.state, attempt + 1);
+      } else meetReceipt("pending", attempt + 1);
+    }, statusDelays[attempt]);
+  }
+
+  function showReceipt(booking) {
+    selected = booking;
+    guest.reset();
+    lookup.reset();
+    get("review-guest").textContent = "";
+    get("receipt-code").hidden = !code;
+    get("private-code").textContent = code ? code.match(/.{4}/g).join(" ") : "";
+    screen("receipt", change ? "Visit rescheduled" : "Visit confirmed", false);
+    get("current-visit").hidden = true;
+    if (online) meetReceipt(booking.state);
+    else {
+      get("location").hidden = !booking.location;
+      get("location").textContent = booking.location || "";
+      get("meet-status").textContent = booking.confirmationScheduled
+        ? "We’ll email your confirmation and the studio address."
+        : booking.location ? "Save your visit details below." : "Please contact him@hamzat.xyz for the studio address.";
+    }
+    heading.focus();
+  }
+
   async function reserve() {
-    if (busy || !selected || get("review").hidden) return;
+    if (busy || !selected || view !== "review" || get("reserve").hidden ||
+        minutesOf(selected) !== minutes || (online && minutes !== 60)) return;
     lock(true);
-    const slot = { sessionId: selected.id, startAt: selected.startAt, endAt: selected.endAt, minutes: 60 };
+    notice.textContent = change ? "Updating your visit…" : "Reserving your time…";
+    const slot = { sessionId: selected.id, startAt: selected.startAt, endAt: selected.endAt, minutes: online ? 60 : minutes };
     try {
-      const { booking } = change
+      const result = change
         ? await api("PATCH", { ...slot, code, revision: change.revision }, true)
-        : await api("POST", { ...slot, requestId, name: guest.elements.name.value.trim(),
+        : await api("POST", { ...slot, ...(online ? { requestId } : {}), name: guest.elements.name.value.trim(),
             email: guest.elements.email.value.trim(), website: guest.elements.website.value });
-      const privateCode = change ? code : cleanCode(booking?.rescheduleCode);
-      if (!validCode(privateCode) || !validTime(booking) || booking.startAt !== selected.startAt) throw new Error();
+      const booking = result?.booking;
+      const privateCode = change ? code : booking?.rescheduleCode;
+      if ((!online && !result?.ok) || ((online || privateCode) && !validCode(privateCode)) ||
+          !validTime(booking) || booking.startAt !== selected.startAt || booking.endAt !== selected.endAt) throw new Error();
       code = privateCode;
-      selected = booking;
-      guest.reset();
-      get("private-code").textContent = code.match(/.{4}/g).join(" ");
-      attempts = 0;
       lock(false);
-      screen("receipt", "Time reserved", false);
-      receipt(booking.state);
-      heading.focus();
+      showReceipt(booking);
     } catch (error) {
-      if (error.status === 409 && change) {
-        lookup.elements.code.value = code;
-        lock(false);
-        screen("lookup", "Check your current visit");
-        notice.textContent = "The schedule changed. Check your current time before choosing another.";
-      } else if (error.status === 409) {
-        try {
-          const latest = await api("GET");
-          if (!validList(latest)) throw new Error();
-          openings = latest;
-          lock(false);
-          choose();
+      lock(false);
+      if (error.status === 429) {
+        notice.textContent = "Please wait before trying again.";
+      } else if (change && ![400, 403].includes(error.status)) {
+        openLookup(true, code);
+        notice.textContent = "Please check your current visit before making another change.";
+      } else if (error.status === 409 && !uncertain) {
+        screen("choose", "Schedule a studio visit");
+        const version = serial + 1;
+        await load();
+        if (version === serial && openings && !calendar.hidden) {
           notice.textContent = "This time is no longer available. Please choose another.";
-        } catch { notice.textContent = unavailable; }
-      } else if (error.status === 400) {
+        }
+      } else if ([400, 403].includes(error.status) && !uncertain) {
         notice.textContent = "Check your details and time, then try again.";
       } else {
-        // An interrupted request may have succeeded. Retry only this exact booking.
+        uncertain = true;
         get("edit").hidden = get("back").hidden = true;
-        notice.textContent = change ? "We couldn’t verify your change. Retry to check your current time."
-          : "We couldn’t verify your reservation. Retry the same request or check your email.";
+        // Only the virtual endpoint accepts a unique idempotency key.
+        get("reserve").hidden = !online;
         get("reserve").textContent = "Retry";
+        notice.textContent = online ? "We couldn’t verify your reservation. Retry the same request or check your email."
+          : "We couldn’t verify your reservation. Check your email or contact him@hamzat.xyz before booking again.";
       }
     } finally { lock(false); }
   }
 
   get("in-person").onclick = () => mode(false);
   get("online").onclick = () => mode(true);
-  get("move-virtual").onclick = () => screen("lookup", "Reschedule a virtual visit");
-  get("move-again").onclick = () => {
-    lookup.elements.code.value = code;
-    screen("lookup", "Reschedule a virtual visit");
-    void findVisit();
+  picker.onchange = () => {
+    const n = Number(picker.value);
+    if (online || busy || view !== "choose" || !options.includes(n) || minutes === n) {
+      picker.value = String(online ? 60 : minutes);
+      return;
+    }
+    if (change) return findVisit(n);
+    minutes = physicalMinutes = n;
+    return load();
   };
-  lookup.onsubmit = event => { event.preventDefault(); void findVisit(); };
+  get("retry").onclick = () => load();
+  get("move-visit").onclick = () => { if (!busy && view === "choose" && !change) openLookup(); };
+  get("move-again").onclick = () => {
+    if (busy || !code || view !== "receipt") return;
+    openLookup(true, code);
+    return findVisit();
+  };
+  lookup.onsubmit = event => {
+    event.preventDefault();
+    if (view === "lookup") return findVisit();
+  };
   guest.onsubmit = event => {
     event.preventDefault();
+    if (busy || view !== "guest" || !selected) return;
     if (!guest.elements.name.value.trim()) {
       notice.textContent = "Please enter your name.";
       return;
     }
-    requestId = crypto.randomUUID();
+    if (online) requestId = crypto.randomUUID();
     review();
   };
   get("reserve").onclick = reserve;
-  get("edit").onclick = () => screen("guest", "Your details");
+  get("edit").onclick = () => { if (!busy && !change && !uncertain) screen("guest", "Your details"); };
   get("print").onclick = () => window.print();
   get("back").onclick = () => {
-    if (!get("lookup").hidden || !get("choose").hidden) {
-      change = undefined;
-      code = undefined;
-      lookup.reset();
+    if (busy || uncertain || view === "receipt") return;
+    if (view === "lookup" || view === "choose") {
+      if (moveLink && location.hash) history.replaceState(null, "", location.pathname);
+      return startCalendar();
     }
-    if (openings) choose();
-    else mode(false);
+    screen("choose", change ? "Choose a new time" : "Schedule a studio visit");
+    if (change) renderCalendar(change);
+    else return load();
   };
-
-  // A same-tab email link can change only the fragment. Load its own
-  // scheduler from the start, preserving any in-flight booking or receipt.
   window.addEventListener("hashchange", () => {
-    if (busy || !get("receipt").hidden || !get("review").hidden || !get("guest").hidden) return;
+    if (busy || !["choose", "lookup"].includes(view)) return;
     if (["#virtual-reschedule", "#reschedule", ""].includes(location.hash)) location.reload();
   });
-
-  if (moveLink) {
-    modes.hidden = false;
-    mode(true);
-    screen("lookup", "Reschedule a virtual visit", false);
-  }
-  try {
-    const data = await api("GET");
-    if (!validList(data)) return;
-    openings = data;
-    if (!moveLink) {
-      choose(false);
-      modes.hidden = false;
-    }
-  } catch {
-    // No configured Meet integration. Keep the original scheduler fully usable.
-    if (moveLink) notice.textContent = unavailable;
-  }
+  const refresh = () => {
+    if (!document.hidden && !calendarLoading && Date.now() - lastRead >= 60000) void load(true);
+  };
+  window.addEventListener("focus", refresh);
+  if (typeof window.setInterval === "function") window.setInterval(refresh, 60000);
+  if (moveLink) openLookup(false);
+  else void startCalendar(false);
 }
